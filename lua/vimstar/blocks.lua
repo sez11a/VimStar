@@ -291,6 +291,29 @@ function M.copy_block()
   M.update_highlight(buf)
 end
 
+function M.copy_block_to_clipboard()
+  local buf = vim.api.nvim_get_current_buf()
+  local s = ensure_state(buf)
+  local begin_pos = get_mark_pos(buf, s.current.begin_id)
+  local end_pos = get_mark_pos(buf, s.current.end_id)
+
+  if not (begin_pos and end_pos) then
+    vim.notify("No block marked", vim.log.levels.WARN)
+    return
+  end
+
+  local text, regtype = get_block_region(buf, begin_pos, end_pos, s.column_mode)
+  if #text == 0 then
+    vim.notify("No text to copy", vim.log.levels.WARN)
+    return
+  end
+
+  -- Normalize the region's regtype for the clipboard register.
+  local clip_regtype = regtype == "b" and "b" or "v"
+  vim.fn.setreg("+", text, clip_regtype)
+  vim.notify("Block copied to clipboard", vim.log.levels.INFO)
+end
+
 function M.unmark_block()
   local buf = vim.api.nvim_get_current_buf()
   M.clear_block(buf, false)

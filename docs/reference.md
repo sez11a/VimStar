@@ -37,6 +37,7 @@ All keybindings use Space as the leader key (`<leader>` and `<localleader>` are 
 | `Space-kh` | `blocks.toggle_visibility` | Hide/show block |
 | `Space-ku` | `toggle_previous_block` | Toggle previous block |
 | `Space-kc` | `copy_block` | Copy block |
+| `Space-kw` | `copy_block_to_clipboard` | Copy block to clipboard |
 | `Space-kv` | `move_block` | Move block |
 | `Space-ky` | `delete_block` | Delete block |
 | `Space-k<` | `unmark_block` | Unmark block |

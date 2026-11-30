@@ -184,12 +184,13 @@ wk.add(
   end, desc = "Save Markmap" },
     { "<leader>kq", function()
         abandon_changes_and_quit()
-      end, desc = "Quit (Save Changes First)" },
+      end, desc = "Quit" },
     { "<leader>kf", "<cmd> terminal <CR>", desc = "Open Terminal" },
     { "<leader>k_", "", desc = "────────── BLOCK ──────────" },
     { "<leader>kb", blocks.mark_begin, desc = "Begin Block" },
     { "<leader>kk", blocks.mark_end, desc = "End Block" },
     { "<leader>kc", blocks.copy_block, desc = "Copy Block" },
+    { "<leader>kw", blocks.copy_block_to_clipboard, desc = "Copy Block to Clipboard" },
     { "<leader>kv", blocks.move_block, desc = "Move Block" },
     { "<leader>ky", blocks.delete_block, desc = "Delete Block" },
     { "<leader>kh", blocks.toggle_visibility, desc = "Hide/Show Block" },
