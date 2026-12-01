@@ -1,22 +1,55 @@
+local M = {}
+
 function WikiMonthLink()
   return print(os.date("[%B %Y](/journal/%Y/%m/plan.md)"))
 end
 
+local DEFAULT_PDF_VIEWERS = {
+  linux = { "xdg-open" },
+  macos = { "open" },
+  windows = { "cmd", "/c", "start", "" },
+}
+
+function M.open_pdf(path)
+  local depcheck = require("vimstar.depcheck")
+  local os_name = depcheck.get_os()
+  local configured_viewers = vim.g.vimstar_pdf_viewers or {}
+  local viewer = configured_viewers[os_name] or DEFAULT_PDF_VIEWERS[os_name]
+
+  if type(viewer) == "string" then
+    viewer = { viewer }
+  end
+  if type(viewer) ~= "table" or #viewer == 0 then
+    vim.notify("No PDF viewer configured for " .. os_name, vim.log.levels.WARN, { title = "VimStar" })
+    return
+  end
+
+  local command = vim.list_extend(vim.deepcopy(viewer), { vim.fn.fnamemodify(path, ":p") })
+  local job_id = vim.fn.jobstart(command, { detach = true })
+  if job_id <= 0 then
+    vim.notify("Could not open PDF viewer: " .. table.concat(viewer, " "), vim.log.levels.WARN, { title = "VimStar" })
+  end
+end
+
 -- Pandoc <format> to compile documents quickly and easily:
 vim.api.nvim_create_user_command("Pandoc", function(args)
-	vim.cmd(
-		"!pandoc -i "
-			.. vim.fn.fnameescape(vim.fn.expand("%"))
-			.. " -o "
-			.. vim.fn.fnameescape(vim.fn.expand("%:r"))
-			.. "."
-			.. args.args
-	)
-end, {
-	nargs = 1,
-})
+  local extension = args.args:match("^(%S+)")
+  local output_path = vim.fn.expand("%:r") .. "." .. extension
+  vim.cmd(
+    "!pandoc -i "
+      .. vim.fn.fnameescape(vim.fn.expand("%"))
+      .. " -o "
+      .. vim.fn.fnameescape(vim.fn.expand("%:r"))
+      .. "."
+      .. args.args
+  )
 
-local M = {}
+  if extension == "pdf" and vim.v.shell_error == 0 then
+    M.open_pdf(output_path)
+  end
+end, {
+  nargs = 1,
+})
 
 function M.ThreeWayDiff()
   local current_file = vim.fn.expand('%')

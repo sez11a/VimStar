@@ -1,5 +1,15 @@
 local M = {}
 
+function M.get_os()
+  local sysname = vim.uv.os_uname().sysname
+  if sysname == "Windows_NT" then
+    return "windows"
+  elseif sysname == "Darwin" then
+    return "macos"
+  end
+  return "linux"
+end
+
 function M.has_executable(name)
   return vim.fn.executable(name) == 1
 end

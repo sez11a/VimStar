@@ -55,7 +55,15 @@ You can put the custom directory anywhere — `~/my-templates`, `/shared/team-te
 
 Templates format your Markdown document in useful ways. Type one command in VimStar, and your Markdown file is turned into an article, formatted for submission to a publication, formatted for use with a paper-based planner, or laid out as a paperback book. You write your Markdown as you would any Markdown file; the only difference is in the YAML headers. 
 
-Exporting your Markdown file to a PDF using the templates requires using the `<Space>p` (Print Controls) menu. Commands for the various templates appear there. Note that if you're using images in your Markdown files, before exporting via a template, change the working directory to the location of the currently open file with `<Space>kl`. 
+Exporting your Markdown file to a PDF using the templates requires using the `<Space>p` (Print Controls) menu. Commands for the various templates appear there. Note that if you're using images in your Markdown files, before exporting via a template, change the working directory to the location of the currently open file with `<Space>kl`. After a successful PDF export, VimStar opens the new PDF immediately. If the export fails, VimStar doesn't open the viewer. HTML and ODT exports don't open a viewer.
+
+By default, VimStar uses the default PDF viewer on your system. If you wish, you can hard code the PDF viewer you want in `vimstar-user.lua`: 
+
+```lua
+vim.g.vimstar_pdf_viewers = {
+  linux = "zathura",
+}
+```
 
 # YAML Header Snippets
 

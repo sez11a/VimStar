@@ -7,6 +7,17 @@ vim.g.wiki_root = '~/.VimStar/wiki'
 --   odt/shunn-modern-reference.odt, odt/shunn-frontmatter.lua
 -- vim.g.vimstar_user_templates = "~/.VimStar/user-templates"
 
+-- PDF viewers used after a successful Pandoc PDF export.
+-- Each viewer is a command represented as a list of arguments. You can also
+-- provide a single string for an executable that accepts the PDF path directly.
+vim.g.vimstar_pdf_viewers = {
+  linux = { "xdg-open" },
+  macos = { "open" },
+  -- Each command opens the registered PDF viewer (for example, Okular,
+  -- Preview, or Adobe Acrobat). Override it to use a different viewer.
+  windows = { "cmd", "/c", "start", "" },
+}
+
 require("catppuccin").setup({
   flavour = "macchiato",
   transparent_background = true,
