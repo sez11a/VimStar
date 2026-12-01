@@ -16,7 +16,7 @@ return {
   },
   {
     "olimorris/codecompanion.nvim",
-    cond = function() return depcheck.has_ollama() end,
+    cond = function() return depcheck.has_neovim_0_12() and depcheck.has_ollama() end,
     dependencies = {
       "nvim-lua/plenary.nvim",
     },
