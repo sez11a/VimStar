@@ -10,6 +10,29 @@ local DEFAULT_PDF_VIEWERS = {
   windows = { "cmd", "/c", "start", "" },
 }
 
+-- Escape regex metacharacters so a file path is matched literally by pgrep,
+-- which takes an extended regex pattern.
+local function escape_regex(s)
+  return s:gsub("(%W)", "\\%1")
+end
+
+-- Returns true when a process with this PDF path in its command line is
+-- currently running — e.g. a viewer opened for this file. Best-effort:
+-- only Linux and macOS get this check; on Windows we can't detect it, so
+-- we fall back to always opening a viewer.
+local function pdf_viewer_is_running(abs_path)
+  local os_name = require("vimstar.depcheck").get_os()
+  if os_name == "windows" then
+    return false
+  end
+  local command = "pgrep -f " .. vim.fn.shellescape(escape_regex(abs_path))
+  local ok, output = pcall(vim.fn.system, command)
+  if not ok or type(output) ~= "string" then
+    return false
+  end
+  return output:match("%S") ~= nil
+end
+
 function M.open_pdf(path)
   local depcheck = require("vimstar.depcheck")
   local os_name = depcheck.get_os()
@@ -24,7 +47,14 @@ function M.open_pdf(path)
     return
   end
 
-  local command = vim.list_extend(vim.deepcopy(viewer), { vim.fn.fnamemodify(path, ":p") })
+  local abs_path = vim.fn.fnamemodify(path, ":p")
+
+  if pdf_viewer_is_running(abs_path) then
+    vim.notify("PDF is already open; the viewer will refresh it automatically.", vim.log.levels.INFO, { title = "VimStar" })
+    return
+  end
+
+  local command = vim.list_extend(vim.deepcopy(viewer), { abs_path })
   local job_id = vim.fn.jobstart(command, { detach = true })
   if job_id <= 0 then
     vim.notify("Could not open PDF viewer: " .. table.concat(viewer, " "), vim.log.levels.WARN, { title = "VimStar" })
