@@ -39,6 +39,7 @@ Unlike modern editors that force you to act on a selection immediately, VimStar'
 - The highlight automatically updates as you edit.
 - It works great with Markdown, LaTeX, Typst, etc.
 - Column mode is ideal for tables or code alignment.
+- Use `Ctrl-t` in Insert mode to use the thesaurus on the current word.
 
 ## Word Processing Formats 
 

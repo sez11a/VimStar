@@ -104,4 +104,97 @@ vim.keymap.set("i", "<C-c>", function() MoveMotion("<C-f>") end, { noremap = tru
 vim.keymap.set("i", "<C-w>", function() MoveMotion("<C-y>") end, { noremap = true, silent = true })
 vim.keymap.set("i", "<C-z>", function() MoveMotion("<C-e>") end, { noremap = true, silent = true })
 
+-- Thesaurus completion: look up the current word in the thesaurus file and
+-- show matching synonyms in a selection list.
+-- Bypasses nvim-cmp so the result is always thesaurus synonyms, not cmp's
+-- buffer/LSP results. Selecting a synonym replaces the whole word; cancelling
+-- (Esc / q) leaves the original word untouched.
+function M.thesaurus_complete()
+  local word = vim.fn.expand("<cword>")
+  if word == "" then
+    vim.notify("No word under cursor", vim.log.levels.WARN, { title = "VimStar" })
+    return
+  end
+
+  local thesaurus_file = vim.o.thesaurus
+  if thesaurus_file == "" then
+    vim.notify("No thesaurus file configured ('thesaurus' option is empty)", vim.log.levels.WARN, { title = "VimStar" })
+    return
+  end
+
+  local ok, lines = pcall(vim.fn.readfile, thesaurus_file)
+  if not ok or #lines == 0 then
+    vim.notify("Could not read thesaurus file: " .. thesaurus_file, vim.log.levels.WARN, { title = "VimStar" })
+    return
+  end
+
+  local synonyms = {}
+  local found = false
+  for _, line in ipairs(lines) do
+    local parts = vim.split(line, ",", { plain = true, trimempty = true })
+    if #parts > 0 and parts[1]:lower() == word:lower() then
+      for i = 2, #parts do
+        table.insert(synonyms, parts[i])
+      end
+      found = true
+      break
+    end
+  end
+
+  if not found or #synonyms == 0 then
+    vim.notify("No thesaurus matches for '" .. word .. "'", vim.log.levels.INFO, { title = "VimStar" })
+    return
+  end
+
+  -- Dismiss nvim-cmp if its menu is open
+  local cmp_ok, cmp = pcall(require, "cmp")
+  if cmp_ok and cmp.visible() then
+    cmp.abort()
+  end
+
+  -- Find word boundaries (1-indexed columns) so the whole word is replaced,
+  -- no matter where the cursor sits within it.
+  local cursor = vim.api.nvim_win_get_cursor(0)
+  local line_num = cursor[1]
+  local col_1indexed = cursor[2] + 1
+  local line = vim.fn.getline(".")
+
+  local start_col = col_1indexed
+  while start_col > 1 do
+    local ch = line:sub(start_col - 1, start_col - 1)
+    if ch:match("[%w_]") then
+      start_col = start_col - 1
+    else
+      break
+    end
+  end
+
+  local end_col = col_1indexed
+  while end_col < #line do
+    local ch = line:sub(end_col + 1, end_col + 1)
+    if ch:match("[%w_]") then
+      end_col = end_col + 1
+    else
+      break
+    end
+  end
+
+  -- Convert to 0-indexed, exclusive-end for nvim_buf_set_text
+  local start_0indexed = start_col - 1
+  local end_0indexed = end_col
+
+  vim.ui.select(synonyms, {
+    prompt = "Thesaurus synonyms for '" .. word .. "':",
+  }, function(choice)
+    if choice == nil then
+      -- User cancelled (Esc / q) — leave the original word untouched
+      return
+    end
+    -- Replace the whole word with the chosen synonym
+    vim.api.nvim_buf_set_text(0, line_num - 1, start_0indexed, line_num - 1, end_0indexed, { choice })
+    -- Place cursor after the inserted word
+    vim.api.nvim_win_set_cursor(0, { line_num, start_0indexed + #choice })
+  end)
+end
+
 return M

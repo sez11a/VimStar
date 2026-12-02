@@ -173,3 +173,4 @@ All keybindings use Space as the leader key (`<leader>` and `<localleader>` are 
 | `Space-t` | `Neotree toggle` | Toggle file explorer |
 | `Space-?` | `which-key` | Show buffer keymaps |
 | `C-k/j/h/l` | `wincmd` | Navigate vertically/horizontally |
+| `C-t` | `internal.thesaurus_complete` | Thesaurus completion |

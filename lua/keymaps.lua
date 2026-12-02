@@ -516,3 +516,13 @@ vim.keymap.set('n', '<c-l>', ':wincmd l<CR>')
 vim.keymap.set('n', '<leader>t', '<cmd>Neotree toggle<CR>', { desc = "Toggle Neotree" })
 
 -- vim.keymap.set('n', '<leader>h', ':nohlsearch<CR>')
+
+-- Thesaurus completion.
+-- The default <C-X><C-T> cannot be used because <C-X> is taken by the
+-- WordStar Diamond cursor-down mapping (lua/vimstar/internal.lua:97).
+-- <C-t> is used instead; it previously indented the current line in Insert mode.
+-- Calls internal.thesaurus_complete() which bypasses nvim-cmp so the result is
+-- always thesaurus synonyms, not cmp's buffer/LSP results.
+vim.keymap.set("i", "<C-t>", function()
+  require("vimstar.internal").thesaurus_complete()
+end, { noremap = true, silent = true, desc = "Thesaurus completion" })
