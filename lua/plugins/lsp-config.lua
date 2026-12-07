@@ -34,11 +34,15 @@ return {
     })
 
     -- TypeScript
-    vim.lsp.config("ts_ls", {
-      capabilities = capabilities,
-      filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact"},
-      root_dir = vim.fs.dirname(vim.fs.find({ "package.json", "tsconfig.json", ".git" }, { upward = true })[1]),
-      settings = {
+    -- Only start the TypeScript LSP when Node.js is available. Without Node the
+    -- ts_ls server cannot run; attempting to start it anyway surfaces errors for
+    -- JavaScript/TypeScript files opened on machines without Node installed.
+    if require("vimstar.depcheck").has_node() then
+      vim.lsp.config("ts_ls", {
+        capabilities = capabilities,
+        filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact"},
+        root_dir = vim.fs.dirname(vim.fs.find({ "package.json", "tsconfig.json", ".git" }, { upward = true })[1]),
+        settings = {
           -- Optional React/TS-specific tweaks
           typescript = {
             inlayHints = {
@@ -51,9 +55,10 @@ return {
               includeInlayEnumMemberValueHints = true,
             },
           },
-       },
-    })
-    vim.lsp.enable("ts_ls")
+        },
+      })
+      vim.lsp.enable("ts_ls")
+    end
 
     --HTML
     vim.lsp.config("html", {
