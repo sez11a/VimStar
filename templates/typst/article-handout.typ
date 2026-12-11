@@ -61,8 +61,8 @@
   font: heading-font,
 )
 
-// Title block uses the body-font (serif), matching the body text
-#(align(center)[#text(font: body-font, weight: "bold", size: 20pt)[$title$]])
+// Title uses the sans heading-font; subtitle and author still use the body-font
+#(align(center)[#text(font: heading-font, weight: "bold", size: 20pt)[$title$]])
 
 #(align(center)[#text(font: body-font, weight: "bold", size: 18pt)[$subtitle$]])
 

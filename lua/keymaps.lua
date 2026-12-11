@@ -234,7 +234,6 @@ wk.add(
       vim.cmd("LivePreview start") 
     end, desc = "Markdown Live Preview" },
     { "<leader>oq", "<cmd> LivePreview close <CR>", desc = "Stop Live Preview" },
-    { "<leader>or", vim.lsp.buf.references, desc = "Show References" },
     { "<leader>os", "<cmd> set spell <CR>", desc = "Spell Check" },
     { "<leader>ot", function()
       if not depcheck.has_typst() then
@@ -442,6 +441,7 @@ wk.add(
       end
       require("CodeCompanionInline").run()
     end, mode = {"n", "v"}, desc = "Inline AI Edit" },
+    { "<leader>cr", vim.lsp.buf.references, desc = "Show References" },
     { "<leader>cw", function()
           require("neocodeium").toggle()
           -- Optional: notify for feedback
